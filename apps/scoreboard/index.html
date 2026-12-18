@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabla de puntuaciones</title>
+<link rel="stylesheet" href="../../css/common.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <a class="b" href="../../">‹ Herramientas</a>
+  <h1>Tabla de puntuaciones</h1>
+
+  <section>
+    <h2>1. Evento y chat de Twitch</h2>
+    <div class="bar">
+      <label>Evento<input id="ev" placeholder="Nombre del evento"></label>
+      <label>Canal de Twitch<input id="ch" placeholder="canal"></label>
+      <button class="b p" id="conn">Conectar</button>
+      <span id="st" class="note">Desconectado</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Jueces</h2>
+    <p class="note">Usuario de Twitch de cada juez. Sus votos se leen del chat con <b>!calif 1-10</b>.</p>
+    <form class="bar" id="fj"><input id="nj" placeholder="usuario_twitch" aria-label="Usuario de Twitch"><button class="b">Agregar juez</button></form>
+    <div id="judges"></div>
+  </section>
+
+  <section>
+    <h2>3. Participantes</h2>
+    <form class="bar" id="fp"><input id="np" placeholder="Nombre del participante" aria-label="Participante"><button class="b">Agregar participante</button></form>
+    <ul id="parts" class="list"></ul>
+  </section>
+
+  <section id="vote" class="panel" hidden></section>
+
+  <section>
+    <h2>4. Clasificación</h2>
+    <div class="bar">
+      <label>Ordenar por<select id="rb"><option value="avg">Promedio</option><option value="tot">Total sumado</option></select></label>
+      <button class="b noprint" id="csv">Descargar CSV</button>
+      <button class="b noprint" id="prt">Imprimir / PDF</button>
+    </div>
+    <div class="wrap"><table id="rank"></table></div>
+  </section>
+
+  <section class="noprint">
+    <h2>5. Video del top</h2>
+    <div class="bar">
+      <label>Mostrar top<input id="topn" type="number" min="1" max="20" value="3"></label>
+      <button class="b p" id="vid">Generar video</button>
+      <a class="b" id="dl" hidden>Descargar video</a>
+      <span id="vst" class="note"></span>
+    </div>
+    <canvas id="cv" hidden></canvas>
+  </section>
+
+  <section class="noprint"><button class="b d" id="rst">Empezar de cero</button></section>
+</main>
+<script src="twitch.js"></script>
+<script src="video.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
