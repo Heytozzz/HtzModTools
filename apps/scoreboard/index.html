@@ -4,62 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabla de puntuaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/common.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <a class="b" href="../../">‹ Herramientas</a>
-  <h1>Tabla de puntuaciones</h1>
-
-  <section>
-    <h2>1. Evento y chat de Twitch</h2>
-    <div class="bar">
-      <label>Evento<input id="ev" placeholder="Nombre del evento"></label>
-      <label>Canal de Twitch<input id="ch" placeholder="canal"></label>
-      <button class="b p" id="conn">Conectar</button>
-      <span id="st" class="note">Desconectado</span>
+<div class="shell">
+  <header class="hdr noprint">
+    <div class="hdr-top">
+      <a class="icon-chip" href="../../" title="Volver a las herramientas" aria-label="Volver a las herramientas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <div class="brand">
+        <h1 class="wordmark">Tabla de puntuaciones</h1>
+        <span id="stHdr" class="tw-status" data-state="off">Desconectado</span>
+      </div>
+      <span id="meta" class="t-meta"></span>
+      <div class="hdr-actions">
+        <button type="button" class="b btn-tw" id="openSet">
+          <svg class="tw-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3L3 7v13h5v3h3l3-3h4l5-5V3H4zm17 11l-3 3h-5l-3 3v-3H6V5h15v9zM16 8h2v5h-2zm-5 0h2v5h-2z"/></svg>
+          Canal y jueces
+        </button>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <section>
-    <h2>2. Jueces</h2>
-    <p class="note">Usuario de Twitch de cada juez. Sus votos se leen del chat con <b>!calif 1-10</b>.</p>
-    <form class="bar" id="fj"><input id="nj" placeholder="usuario_twitch" aria-label="Usuario de Twitch"><button class="b">Agregar juez</button></form>
-    <div id="judges"></div>
-  </section>
+  <main class="canvas">
+    <div class="cols">
+      <div class="col">
+        <section id="vote" class="panel vote noprint" hidden></section>
 
-  <section>
-    <h2>3. Participantes</h2>
-    <form class="bar" id="fp"><input id="np" placeholder="Nombre del participante" aria-label="Participante"><button class="b">Agregar participante</button></form>
-    <ul id="parts" class="list"></ul>
-  </section>
+        <section class="panel noprint">
+          <h2>Ajustes de la tabla</h2>
+          <div class="bar">
+            <label>Evento<input id="ev" placeholder="Nombre del evento" autocomplete="off"></label>
+            <label>Ordenar por<select id="rb"><option value="avg">Promedio</option><option value="tot">Total sumado</option></select></label>
+          </div>
+        </section>
 
-  <section id="vote" class="panel" hidden></section>
+        <section class="panel noprint">
+          <h2>Participantes</h2>
+          <form class="bar" id="fp"><input id="np" placeholder="Nombre del participante" aria-label="Participante" autocomplete="off"><button class="b p">Agregar participante</button></form>
+          <ul id="parts" class="list"></ul>
+        </section>
+      </div>
 
-  <section>
-    <h2>4. Clasificación</h2>
-    <div class="bar">
-      <label>Ordenar por<select id="rb"><option value="avg">Promedio</option><option value="tot">Total sumado</option></select></label>
-      <button class="b noprint" id="csv">Descargar CSV</button>
-      <button class="b noprint" id="prt">Imprimir / PDF</button>
+      <div class="col">
+        <section class="panel">
+          <h1 class="only-print" id="printTitle"></h1>
+          <div class="panel-head">
+            <h2>Clasificación</h2>
+            <div class="bar noprint" style="margin:0">
+              <button class="b s" id="csv">Descargar CSV</button>
+              <button class="b s" id="prt">Imprimir / PDF</button>
+            </div>
+          </div>
+          <div class="wrap"><table id="rank"></table></div>
+        </section>
+
+        <section class="panel noprint">
+          <h2>Video del top</h2>
+          <div class="bar" style="margin-top:0">
+            <label>Mostrar top<input id="topn" type="number" min="1" max="20" step="1" data-v="top" style="width:100px"></label>
+          </div>
+
+          <fieldset class="timing">
+            <legend>Tiempos del video (segundos)</legend>
+            <div class="tgrid">
+              <label>Intro
+                <input type="number" id="vIntro" data-v="intro" min="0.5" max="10" step="0.5" inputmode="decimal">
+                <small>Título antes del primer puesto</small>
+              </label>
+              <label>Entre puestos
+                <input type="number" id="vStep" data-v="step" min="0.5" max="15" step="0.5" inputmode="decimal">
+                <small>Espera entre un puesto y el siguiente</small>
+              </label>
+              <label>Pausa antes del 1.º
+                <input type="number" id="vSusp" data-v="suspense" min="0" max="15" step="0.5" inputmode="decimal">
+                <small>Suspenso extra antes del ganador</small>
+              </label>
+              <label>Cierre con el ganador
+                <input type="number" id="vHold" data-v="hold" min="1" max="30" step="0.5" inputmode="decimal">
+                <small>Cuánto se queda el resultado final</small>
+              </label>
+            </div>
+            <div class="timing-foot">
+              <span class="note" id="vTotal"></span>
+              <button type="button" class="b s" id="vReset">Restablecer tiempos</button>
+            </div>
+          </fieldset>
+
+          <div class="bar">
+            <button class="b p" id="vid">Generar video</button>
+            <a class="b" id="dl" hidden>Descargar video</a>
+            <span id="vst" class="note"></span>
+          </div>
+          <canvas id="cv" hidden></canvas>
+        </section>
+      </div>
     </div>
-    <div class="wrap"><table id="rank"></table></div>
-  </section>
 
-  <section class="noprint">
-    <h2>5. Video del top</h2>
-    <div class="bar">
-      <label>Mostrar top<input id="topn" type="number" min="1" max="20" value="3"></label>
-      <button class="b p" id="vid">Generar video</button>
-      <a class="b" id="dl" hidden>Descargar video</a>
-      <span id="vst" class="note"></span>
+    <div class="foot noprint"><button class="b d" id="rst">Empezar de cero</button></div>
+  </main>
+</div>
+
+<!-- Ventana aparte: conexión de canal y jueces registrados -->
+<dialog id="dlgSet" class="modal" aria-labelledby="h-set">
+  <div class="modal-body">
+    <div class="modal-head">
+      <h2 id="h-set">Canal y jueces</h2>
+      <button type="button" class="icon-chip" id="closeSet" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <canvas id="cv" hidden></canvas>
-  </section>
 
-  <section class="noprint"><button class="b d" id="rst">Empezar de cero</button></section>
-</main>
+    <section class="mgroup">
+      <h3>Conexión de canal</h3>
+      <form class="tw-row" id="fc" autocomplete="off">
+        <svg class="tw-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3L3 7v13h5v3h3l3-3h4l5-5V3H4zm17 11l-3 3h-5l-3 3v-3H6V5h15v9zM16 8h2v5h-2zm-5 0h2v5h-2z"/></svg>
+        <label class="sr-only" for="ch">Canal de Twitch</label>
+        <input id="ch" placeholder="nombre_del_canal" spellcheck="false" autofocus>
+        <button class="b p" id="conn" type="submit">Conectar</button>
+      </form>
+      <p class="tw-line"><span id="st" class="tw-status" data-state="off">Desconectado</span></p>
+      <p class="note">Lee el chat sin iniciar sesión. La conexión sigue activa aunque cierres esta ventana.</p>
+    </section>
+
+    <section class="mgroup">
+      <h3>Jueces registrados <span class="count" id="jCount"></span></h3>
+      <p class="note">Usuario de Twitch de cada juez. Sus votos se leen del chat con <b>!calif 1-10</b>.</p>
+      <form class="judge-add" id="fj"><input id="nj" placeholder="usuario_twitch" aria-label="Usuario de Twitch" autocomplete="off" spellcheck="false"><button class="b p">Agregar juez</button></form>
+      <div id="judges"></div>
+    </section>
+  </div>
+</dialog>
+
 <script src="twitch.js"></script>
 <script src="video.js"></script>
 <script src="app.js"></script>

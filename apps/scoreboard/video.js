@@ -1,13 +1,16 @@
 // Video export: plays the ranking reveal on a canvas and records it (video + sound) in real time
 const VideoExport = {
   // items: [{rank, name, score}] ordered from 1st place down. Resolves with a blob URL (webm).
-  run(canvas, title, items) {
+  // opts (seconds): intro = title before the first reveal, step = gap between places,
+  //                 suspense = extra pause before 1st place, hold = how long the final board stays.
+  run(canvas, title, items, opts = {}) {
     return new Promise((resolve, reject) => {
       if (!window.MediaRecorder) return reject(new Error('Este navegador no soporta grabación de video.'));
       const W = canvas.width = 1280, H = canvas.height = 720, g = canvas.getContext('2d');
-      const N = items.length, INTRO = 1.5, STEP = 2, HOLD = 5;
-      const END = INTRO + (N - 1) * STEP + HOLD;
-      const revealAt = k => INTRO + (N - 1 - k) * STEP; // last place appears first
+      const N = items.length;
+      const INTRO = opts.intro ?? 1.5, STEP = opts.step ?? 2, SUSPENSE = opts.suspense ?? 0, HOLD = opts.hold ?? 5;
+      const revealAt = k => INTRO + (N - 1 - k) * STEP + (k === 0 ? SUSPENSE : 0); // last place appears first
+      const END = revealAt(0) + HOLD;
 
       // Audio graph: tones go to the recording and to the speakers
       const AC = new (window.AudioContext || window.webkitAudioContext)();
